@@ -1,0 +1,36 @@
+name: collect-wishes
+
+on:
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect-wishes
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pull from ntfy
+        run: |
+          curl -sS --max-time 40 "https://ntfy.sh/xmas-tree-wish-y2k26-m9q4v7/json?poll=1&since=all" -o /tmp/ntfy.txt || true
+          python3 tools/merge.py
+
+      - name: Commit and push
+        run: |
+          git config user.name "wish-collector"
+          git config user.email "wish-collector@users.noreply.github.com"
+          git add wishes.json
+          if git diff --staged --quiet; then
+            echo "no change"
+          else
+            git commit -m "sync wishes $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            git push
+          fi
