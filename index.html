@@ -175,8 +175,8 @@
       <button class="primary" id="fSubmit">挂上去</button>
     </div>
     <div class="share" id="shareRow" hidden>
-      <button id="fLink">复制我的专属链接（换设备也能看到）</button>
-      <div class="note">链接里编码了你的祝福，只发给你自己</div>
+      <button id="fLink">复制这棵树的链接，发给朋友</button>
+      <div class="note">朋友打开是干净的一棵树，写下他自己的祝福</div>
     </div>
   </div>
 </div>
@@ -1418,6 +1418,15 @@
       var col = TINT[h % 4];
       var R = 2.4 + 0.6 * tw;
       drawGlow(p, R, col, 0.72 + 0.28 * tw);
+      var k, hh, ath, ay, ar, sp;
+      for (k = 0; k < 2; k++) {
+        hh = (h >>> (k * 7 + 3)) & 255;
+        ath = th + (hh / 255 - 0.5) * 0.155;
+        ay = y + ((hh % 64) / 64 - 0.5) * 0.62;
+        ar = 2.27 * Math.pow(1 - clamp((ay - 0.56) / 6.78, 0, 1) * 0.91, 1.15) * 1.06;
+        sp = projectPoint(Math.cos(ath) * ar, ay, Math.sin(ath) * ar);
+        if (sp) drawGlow(sp, 1.2, col, 0.22 + 0.10 * Math.sin(time * 1.3 + hh));
+      }
       glowHits.push({ x: p.x, y: p.y, w: w, mine: false, z: p.z });
     }
 
@@ -1649,14 +1658,13 @@
     showToast('祝福已经挂上树啦 🎄');
   });
   fLink.addEventListener('click', function () {
-    if (!wish) return;
-    var url = location.origin + location.pathname + '#w=' + b64enc(JSON.stringify({ t: wish.t, n: wish.n || '' }));
+    var url = location.origin + location.pathname;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(
-        function () { showToast('专属链接已复制'); },
-        function () { window.prompt('复制这个链接保存起来：', url); }
+        function () { showToast('链接已复制，发给朋友吧'); },
+        function () { window.prompt('复制这个链接：', url); }
       );
-    } else window.prompt('复制这个链接保存起来：', url);
+    } else window.prompt('复制这个链接：', url);
   });
   window.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && inPanel) closePanel();
@@ -1664,17 +1672,6 @@
   });
 
   /* ================= 启动 ================= */
-  (function () {
-    var m = location.hash.match(/#w=([A-Za-z0-9\-_]{6,})/);
-    if (!m) return;
-    try {
-      var o = JSON.parse(b64dec(m[1]));
-      if (o && typeof o.t === 'string' && o.t.trim()) {
-        wish = { t: o.t.slice(0, 60), n: (o.n || '').slice(0, 10), at: Date.now() };
-        saveWish(wish);
-      }
-    } catch (e) {}
-  })();
   if (!wish) wish = loadWish();
   refreshCta();
   peekEl = $('peek');
