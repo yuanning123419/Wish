@@ -149,7 +149,7 @@
 <div class="veil" id="veil">
   <div class="panel">
     <h2>把祝福挂上圣诞树</h2>
-    <p class="desc">这条祝福只存在你自己的浏览器里。别人打开这棵树看到的是空树，看不到你的字。</p>
+    <p class="desc">写下的祝福会挂在这棵树上，也会留在这里。别人打开这棵树，同样能看见它。</p>
     <label>署名（可选）</label>
     <input id="fName" maxlength="10" placeholder="比如：蓝鲸999" autocomplete="off">
     <label>祝福</label>
@@ -1429,6 +1429,9 @@
         drawGlow(pp, 2.3 + 0.5 * tw2, [255, 236, 190], 1);
         glowHits.push({ x: pp.x, y: pp.y, w: wish, mine: true, z: pp.z });
       }
+    }
+    if (glowHits.length) {
+      document.body.setAttribute('data-hit', Math.round(glowHits[0].x) + ',' + Math.round(glowHits[0].y));
     }
   }
 
