@@ -1479,7 +1479,7 @@
               if (!o || o.event !== 'message' || !o.message) continue;
               var m = JSON.parse(o.message);
               if (!m || typeof m.t !== 'string') continue;
-              pushCloud({ id: o.id || ('n' + o.time), t: cleanText(m.t, 60), n: cleanText(m.n || '', 10), at: o.time || Date.now() });
+              pushCloud({ id: m.id || o.id || ('n' + o.time), t: cleanText(m.t, 60), n: cleanText(m.n || '', 10), at: o.time || Date.now() });
             } catch (e2) {}
           }
         })
@@ -1490,11 +1490,12 @@
 
   function gcSend(w) {
     try {
-      fetch(NTFY_BASE + NTFY_TOPIC, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8', 'Title': 'wish' },
-        body: JSON.stringify({ t: w.t, n: w.n || '', at: Date.now() })
-      }).catch(function () {});
+      var payload = JSON.stringify({ id: w.id || ('w' + Date.now().toString(36)), t: w.t, n: w.n || '', at: w.at || Date.now() });
+      fetch(NTFY_BASE + NTFY_TOPIC, { method: 'POST', body: payload, cache: 'no-store' })
+        .then(function (r) {
+          if (r && r.ok) { w.synced = 1; saveWish(w); }
+        })
+        .catch(function () {});
     } catch (e) {}
   }
 
@@ -1699,6 +1700,7 @@
     gcRefresh();
     setInterval(gcLoadNtfy, 30000);
     setInterval(gcLoad, 90000);
+    if (wish && wish.t && !wish.synced) gcSend(wish);
     if (!wish) setTimeout(function () { showToast('点下面的按钮，把你的祝福挂上树'); }, 2400);
   }
   boot();
