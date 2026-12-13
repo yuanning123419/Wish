@@ -19,13 +19,28 @@
   #gl:active{cursor:grabbing;}
   #ui{z-index:2;pointer-events:none;mix-blend-mode:screen;}
   .peek{
-    position:fixed;z-index:5;transform:translate(-50%,-100%);
-    max-width:min(280px,68vw);padding:7px 12px;border-radius:10px;
-    background:rgba(8,12,22,0.84);border:1px solid rgba(255,214,150,0.22);
-    color:#fff6e6;font-size:11.5px;line-height:1.55;text-align:center;
-    pointer-events:none;opacity:0;transition:opacity .34s;
-    box-shadow:0 8px 24px rgba(0,0,0,.45);
+    position:fixed;z-index:5;transform:translate(-50%,-100%) translateY(8px) scale(.97);
+    max-width:min(300px,70vw);padding:13px 18px 12px;border-radius:16px;
+    background:linear-gradient(158deg,rgba(20,24,40,.70),rgba(7,9,18,.88));
+    border:1px solid rgba(255,220,164,.24);
+    color:#fff3dd;font-size:13px;font-weight:450;line-height:1.75;letter-spacing:.02em;
+    text-align:center;pointer-events:none;
+    opacity:0;transition:opacity .3s ease,transform .38s cubic-bezier(.22,1,.36,1);
+    box-shadow:0 20px 50px -20px rgba(0,0,0,.92),inset 0 1px 0 rgba(255,255,255,.05),0 0 30px -8px rgba(255,196,120,.22);
+    backdrop-filter:blur(16px) saturate(1.12);-webkit-backdrop-filter:blur(16px) saturate(1.12);
     white-space:pre-wrap;word-break:break-word;
+  }
+  .peek.show{opacity:1;transform:translate(-50%,-100%) translateY(0) scale(1);}
+  .peek::after{
+    content:'';position:absolute;left:50%;bottom:-5px;width:9px;height:9px;
+    transform:translateX(-50%) rotate(45deg);
+    background:rgba(9,11,20,.9);
+    border-right:1px solid rgba(255,220,164,.22);border-bottom:1px solid rgba(255,220,164,.22);
+  }
+  .peek b{font-weight:500;letter-spacing:.04em;}
+  .peek i{
+    display:block;margin-top:7px;font-style:normal;font-size:10.5px;
+    letter-spacing:.16em;color:rgba(255,214,158,.62);text-indent:.16em;
   }
 
   .brandblock{
@@ -1358,41 +1373,28 @@
   /* 树上的光点：自己的挂锚点，别人的按 id 洒在锥面上 */
   var wishGlow = null;
   var TINT = [
-    [255, 188, 76], [255, 104, 168], [104, 186, 255], [255, 252, 238]
+    [255, 214, 148], [255, 190, 208], [186, 214, 255], [255, 238, 206]
   ];
 
   function drawGlow(p, R, col, alpha) {
     var a = alpha == null ? 1 : alpha;
-    var g = uiCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R * 4.6);
-    g.addColorStop(0, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + (0.95 * a) + ')');
-    g.addColorStop(0.26, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + (0.42 * a) + ')');
-    g.addColorStop(0.58, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + (0.12 * a) + ')');
+    var g = uiCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R * 5.2);
+    g.addColorStop(0, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + (0.58 * a) + ')');
+    g.addColorStop(0.30, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + (0.20 * a) + ')');
+    g.addColorStop(0.62, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + (0.055 * a) + ')');
     g.addColorStop(1, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',0)');
     uiCtx.fillStyle = g;
     uiCtx.beginPath();
-    uiCtx.arc(p.x, p.y, R * 4.6, 0, TAU);
+    uiCtx.arc(p.x, p.y, R * 5.2, 0, TAU);
     uiCtx.fill();
-    uiCtx.fillStyle = 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',1)';
+    var g2 = uiCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R * 1.45);
+    g2.addColorStop(0, 'rgba(255,250,240,' + (0.88 * a) + ')');
+    g2.addColorStop(0.45, 'rgba(255,240,218,' + (0.42 * a) + ')');
+    g2.addColorStop(1, 'rgba(255,226,186,0)');
+    uiCtx.fillStyle = g2;
     uiCtx.beginPath();
-    uiCtx.arc(p.x, p.y, Math.max(2.2, R * 0.95), 0, TAU);
+    uiCtx.arc(p.x, p.y, R * 1.45, 0, TAU);
     uiCtx.fill();
-    uiCtx.fillStyle = 'rgba(255,255,255,0.96)';
-    uiCtx.beginPath();
-    uiCtx.arc(p.x, p.y, Math.max(1.2, R * 0.42), 0, TAU);
-    uiCtx.fill();
-    uiCtx.globalAlpha = 0.5 * a;
-    uiCtx.strokeStyle = 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',0.9)';
-    uiCtx.lineWidth = 0.9;
-    var rl = R * 3.2;
-    uiCtx.beginPath();
-    uiCtx.moveTo(p.x - rl, p.y); uiCtx.lineTo(p.x + rl, p.y);
-    uiCtx.moveTo(p.x, p.y - rl); uiCtx.lineTo(p.x, p.y + rl);
-    uiCtx.stroke();
-    uiCtx.globalAlpha = 0.42 * a;
-    uiCtx.beginPath();
-    uiCtx.arc(p.x, p.y, R * 1.55, 0, TAU);
-    uiCtx.stroke();
-    uiCtx.globalAlpha = 1;
   }
 
   function drawWishes() {
@@ -1414,7 +1416,7 @@
       if (!p) continue;
       var tw = 0.62 + 0.38 * Math.sin(time * 1.9 + (h % 97));
       var col = TINT[h % 4];
-      var R = 5.0 + 1.0 * tw;
+      var R = 2.4 + 0.6 * tw;
       drawGlow(p, R, col, 0.72 + 0.28 * tw);
       glowHits.push({ x: p.x, y: p.y, w: w, mine: false, z: p.z });
     }
@@ -1426,7 +1428,7 @@
       if (pp) {
         wishGlow = pp;
         var tw2 = 0.7 + 0.3 * Math.sin(time * 2.3);
-        drawGlow(pp, 2.3 + 0.5 * tw2, [255, 236, 190], 1);
+        drawGlow(pp, 2.1 + 0.4 * tw2, [255, 238, 196], 1);
         glowHits.push({ x: pp.x, y: pp.y, w: wish, mine: true, z: pp.z });
       }
     }
@@ -1443,7 +1445,7 @@
       if (idx >= urls.length) return;
       var u = urls[idx++];
       try {
-        fetch(u + '?v=' + Date.now(), { cache: 'no-store', mode: 'cors' })
+        fetch(u, { cache: 'no-store', mode: 'cors' })
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (arr) {
             if (!arr || !arr.length) { tryNext(); return; }
@@ -1488,18 +1490,26 @@
   }
 
   /* ---- 点光点看别人的祝福 ---- */
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
   function peekAt(hit) {
     if (!peekEl) return;
-    peekEl.textContent = '「' + hit.w.t + '」' + (hit.w.n ? ' — ' + hit.w.n : '');
-    peekEl.style.left = clamp(hit.x, 120, W - 120) + 'px';
-    peekEl.style.top = (hit.y - 26) + 'px';
+    peekEl.innerHTML = '<b>' + escHtml(hit.w.t) + '</b>' + (hit.w.n ? '<i>— ' + escHtml(hit.w.n) + ' —</i>' : '');
+    peekEl.style.left = clamp(hit.x, 140, W - 140) + 'px';
+    peekEl.style.top = (hit.y - 16) + 'px';
     peekEl.hidden = false;
-    peekEl.style.opacity = '1';
+    peekEl.classList.remove('show');
+    void peekEl.offsetWidth;
+    peekEl.classList.add('show');
     clearTimeout(peekAt._t);
     peekAt._t = setTimeout(function () {
-      peekEl.style.opacity = '0';
-      setTimeout(function () { peekEl.hidden = true; }, 420);
-    }, 3600);
+      peekEl.classList.remove('show');
+      setTimeout(function () { peekEl.hidden = true; }, 400);
+    }, 4800);
   }
 
   /* ================= 主循环 ================= */
